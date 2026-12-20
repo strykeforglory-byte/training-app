@@ -1,6 +1,9 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
+import type { Muscle } from 'react-body-highlighter'
 import { db } from '../db'
+import BodyMap from '../components/BodyMap'
+import { MUSCLES, MUSCLE_LABELS } from '../types'
 import { formatDate, formatDuration, formatSet } from '../util'
 
 export function HistoryList() {
@@ -44,6 +47,17 @@ export function HistoryDetail() {
     navigate('/history')
   }
 
+  // Muscles trained overall: a muscle counts as main if any exercise has it as a main muscle.
+  const primarySet = new Set<Muscle>()
+  const secondarySet = new Set<Muscle>()
+  for (const en of workout.entries) {
+    const ex = byId.get(en.exerciseId)
+    ex?.primary.forEach((m) => primarySet.add(m))
+    ex?.secondary.forEach((m) => secondarySet.add(m))
+  }
+  const primary = MUSCLES.filter((m) => primarySet.has(m))
+  const secondary = MUSCLES.filter((m) => secondarySet.has(m) && !primarySet.has(m))
+
   return (
     <div className="page">
       <h1>{workout.kind === 'activity' ? workout.activity : workout.name || 'Workout'}</h1>
@@ -52,6 +66,20 @@ export function HistoryDetail() {
         {workout.kind === 'activity' && workout.durationMin ? ` · ${workout.durationMin} min` : ''}
         {workout.kind === 'strength' && workout.endedAt && workout.endedAt > workout.startedAt ? ` · ${formatDuration(workout.endedAt - workout.startedAt)}` : ''}
       </p>
+      {primary.length > 0 && (
+        <>
+          <BodyMap primary={primary} secondary={secondary} />
+          <p className="legend">
+            <span className="swatch primary" /> {primary.map((m) => MUSCLE_LABELS[m]).join(', ')}
+            {secondary.length > 0 && (
+              <>
+                <br />
+                <span className="swatch secondary" /> {secondary.map((m) => MUSCLE_LABELS[m]).join(', ')}
+              </>
+            )}
+          </p>
+        </>
+      )}
       {workout.entries.map((en, i) => {
         const ex = byId.get(en.exerciseId)
         return (
