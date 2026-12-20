@@ -50,7 +50,7 @@ export function HistoryDetail() {
       <p className="muted">
         {formatDate(workout.startedAt)}
         {workout.kind === 'activity' && workout.durationMin ? ` · ${workout.durationMin} min` : ''}
-        {workout.kind === 'strength' && workout.endedAt ? ` · ${formatDuration(workout.endedAt - workout.startedAt)}` : ''}
+        {workout.kind === 'strength' && workout.endedAt && workout.endedAt > workout.startedAt ? ` · ${formatDuration(workout.endedAt - workout.startedAt)}` : ''}
       </p>
       {workout.entries.map((en, i) => {
         const ex = byId.get(en.exerciseId)

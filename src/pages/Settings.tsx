@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { exportAll, importAll, type Backup } from '../db'
+import { exportAll, importAll, importMerge, type Backup, type MergeFile } from '../db'
 
 export default function Settings() {
   const fileRef = useRef<HTMLInputElement>(null)
@@ -20,7 +20,14 @@ export default function Settings() {
 
   const doImport = async (file: File) => {
     try {
-      const data = JSON.parse(await file.text()) as Backup
+      const parsed = JSON.parse(await file.text()) as Backup | MergeFile
+      if ('merge' in parsed && parsed.merge) {
+        if (!confirm(`Add ${parsed.workouts.length} entries${parsed.description ? ` (${parsed.description})` : ''} to your data? Nothing existing is changed.`)) return
+        const { added, skipped } = await importMerge(parsed)
+        setStatus(`Added ${added} entries${skipped ? `, skipped ${skipped} already present` : ''}.`)
+        return
+      }
+      const data = parsed as Backup
       if (!confirm(`Replace all data on this phone with the backup from ${data.exportedAt?.slice(0, 10) ?? 'unknown date'}?`)) return
       await importAll(data)
       setStatus(`Imported ${data.workouts.length} workouts.`)
@@ -38,7 +45,7 @@ export default function Settings() {
       <h2>Backup</h2>
       <p className="muted">All data is stored only on this phone. Export a backup from time to time, e.g. before switching phones.</p>
       <button className="secondary big" onClick={doExport}>Export backup (JSON)</button>
-      <button className="secondary big" onClick={() => fileRef.current?.click()}>Import backup</button>
+      <button className="secondary big" onClick={() => fileRef.current?.click()}>Import file</button>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && doImport(e.target.files[0])} />
       {status && <p className="note">{status}</p>}
       <p className="muted small">Body diagram: react-body-highlighter (MIT).</p>

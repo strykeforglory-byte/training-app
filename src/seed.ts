@@ -68,6 +68,20 @@ export const SEED_EXERCISES: Seed[] = [
   e('Side Plank', 'bodyweight', 'time', ['obliques'], ['abs', 'abductors']),
   e('Hollow Body Hold', 'bodyweight', 'time', ['abs'], ['obliques']),
   e('L-sit', 'bodyweight', 'time', ['abs'], ['triceps', 'quadriceps']),
+  // Added for the Freeletics-style log
+  e('Jump Squat', 'bodyweight', 'reps', ['quadriceps', 'gluteal'], ['calves']),
+  e('Feet-elevated Push-up', 'bodyweight', 'reps', ['chest', 'front-deltoids'], ['triceps', 'abs']),
+  e('Superman Pull', 'bodyweight', 'time', ['lower-back', 'upper-back'], ['gluteal', 'back-deltoids']),
+  e('Plank Shoulder Tap', 'bodyweight', 'time', ['abs'], ['obliques', 'front-deltoids']),
+  e('Lateral Lunge', 'bodyweight', 'reps', ['quadriceps', 'adductor'], ['gluteal']),
+  e('Explosive Pull-up', 'pullup-bar', 'reps', ['upper-back'], ['biceps', 'forearm']),
+  e('Banded Muscle-up', 'pullup-bar', 'reps', ['upper-back', 'chest', 'triceps'], ['biceps', 'forearm']),
+  e('Fingerboard Dead Hang', 'other', 'time', ['forearm'], ['upper-back']),
+  e('Single-arm Dumbbell Snatch', 'dumbbell', 'weight_reps', ['gluteal', 'front-deltoids'], ['hamstring', 'trapezius', 'quadriceps']),
+  e('Kettlebell Swing', 'other', 'weight_reps', ['gluteal', 'hamstring'], ['lower-back', 'front-deltoids', 'forearm']),
+  e('Front-rack Reverse Lunge', 'dumbbell', 'weight_reps', ['quadriceps', 'gluteal'], ['hamstring', 'abs', 'upper-back']),
+  e('Arnold Press', 'dumbbell', 'weight_reps', ['front-deltoids'], ['triceps', 'trapezius']),
+  e('Skull Crusher', 'dumbbell', 'weight_reps', ['triceps']),
 ]
 
 /** Example templates, referencing seed exercises by name. */

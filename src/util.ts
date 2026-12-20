@@ -14,7 +14,8 @@ export function formatSet(set: SetEntry, ex?: Exercise): string {
   if (ex?.tracking === 'time') return `${set.seconds ?? 0} s`
   const reps = `${set.reps ?? 0}`
   if (ex?.tracking === 'reps') return set.weight ? `${reps} × +${set.weight} kg` : `${reps} reps`
-  return `${set.weight ?? 0} kg × ${reps}`
+  if (set.weight === undefined) return `${reps} reps`
+  return `${set.weight} kg × ${reps}`
 }
 
 /** Estimated one-rep max (Epley). */

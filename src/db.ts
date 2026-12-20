@@ -14,6 +14,12 @@ db.version(1).stores({
   workouts: '++id, startedAt, kind',
 })
 
+// v2: add exercises that were added to the seed list after the first release
+db.version(2).stores({}).upgrade(async (tx) => {
+  const existing = new Set((await tx.table('exercises').toArray()).map((ex: Exercise) => ex.name))
+  await tx.table('exercises').bulkAdd(SEED_EXERCISES.filter((ex) => !existing.has(ex.name)))
+})
+
 db.on('populate', async (tx) => {
   const ids = (await tx.table('exercises').bulkAdd(SEED_EXERCISES, { allKeys: true })) as number[]
   const byName = new Map(SEED_EXERCISES.map((ex, i) => [ex.name, ids[i]]))
@@ -91,6 +97,46 @@ export async function exportAll(): Promise<Backup> {
     templates: await db.templates.toArray(),
     workouts: await db.workouts.toArray(),
   }
+}
+
+/**
+ * A file that adds workouts to the existing data instead of replacing it.
+ * Exercises are referenced by name; unknown names are created from `exercises`.
+ */
+export interface MergeFile {
+  app: 'training-app'
+  merge: true
+  description?: string
+  exercises?: Omit<Exercise, 'id'>[]
+  workouts: (Omit<Workout, 'id' | 'entries'> & { entries: { exercise: string; sets: SetEntry[] }[] })[]
+}
+
+/** Adds workouts from a merge file. Workouts already present (same start time and name) are skipped. */
+export async function importMerge(data: MergeFile): Promise<{ added: number; skipped: number }> {
+  let added = 0
+  let skipped = 0
+  await db.transaction('rw', db.exercises, db.workouts, async () => {
+    const byName = new Map((await db.exercises.toArray()).map((ex) => [ex.name.toLowerCase(), ex.id!]))
+    for (const ex of data.exercises ?? []) {
+      if (!byName.has(ex.name.toLowerCase())) byName.set(ex.name.toLowerCase(), (await db.exercises.add({ ...ex, custom: true })) as number)
+    }
+    const existing = new Set((await db.workouts.toArray()).map((w) => `${w.startedAt}|${w.kind}|${w.name ?? w.activity ?? ''}`))
+    for (const w of data.workouts) {
+      const key = `${w.startedAt}|${w.kind}|${w.name ?? w.activity ?? ''}`
+      if (existing.has(key)) {
+        skipped++
+        continue
+      }
+      const entries = w.entries.map((en) => {
+        const id = byName.get(en.exercise.toLowerCase())
+        if (id === undefined) throw new Error(`Unknown exercise: ${en.exercise}`)
+        return { exerciseId: id, sets: en.sets }
+      })
+      await db.workouts.add({ ...w, entries })
+      added++
+    }
+  })
+  return { added, skipped }
 }
 
 export async function importAll(data: Backup): Promise<void> {
