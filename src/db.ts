@@ -20,6 +20,18 @@ db.version(2).stores({}).upgrade(async (tx) => {
   await tx.table('exercises').bulkAdd(SEED_EXERCISES.filter((ex) => !existing.has(ex.name)))
 })
 
+// v3: refresh muscle mappings and notes of built-in exercises (custom ones are left alone)
+db.version(3).stores({}).upgrade(async (tx) => {
+  const seed = new Map(SEED_EXERCISES.map((ex) => [ex.name, ex]))
+  await tx.table('exercises').toCollection().modify((ex: Exercise) => {
+    const s = seed.get(ex.name)
+    if (!s || ex.custom) return
+    ex.primary = s.primary
+    ex.secondary = s.secondary
+    if (s.note && !ex.note) ex.note = s.note
+  })
+})
+
 db.on('populate', async (tx) => {
   const ids = (await tx.table('exercises').bulkAdd(SEED_EXERCISES, { allKeys: true })) as number[]
   const byName = new Map(SEED_EXERCISES.map((ex, i) => [ex.name, ids[i]]))
