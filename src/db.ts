@@ -32,6 +32,18 @@ db.version(3).stores({}).upgrade(async (tx) => {
   })
 })
 
+// v4: separate side delts; drop the old "no side-delt shape" notes
+db.version(4).stores({}).upgrade(async (tx) => {
+  const seed = new Map(SEED_EXERCISES.map((ex) => [ex.name, ex]))
+  await tx.table('exercises').toCollection().modify((ex: Exercise) => {
+    const s = seed.get(ex.name)
+    if (!s || ex.custom) return
+    ex.primary = s.primary
+    ex.secondary = s.secondary
+    if (ex.note?.includes('no separate side-delt shape')) delete ex.note
+  })
+})
+
 db.on('populate', async (tx) => {
   const ids = (await tx.table('exercises').bulkAdd(SEED_EXERCISES, { allKeys: true })) as number[]
   const byName = new Map(SEED_EXERCISES.map((ex, i) => [ex.name, ids[i]]))

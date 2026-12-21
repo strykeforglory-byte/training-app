@@ -23,4 +23,4 @@ npm run build
 ```
 Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 
-Body diagram: [react-body-highlighter](https://github.com/GV79/react-body-highlighter) (MIT).
+Body diagram adapted from [react-body-highlighter](https://github.com/GV79/react-body-highlighter) (MIT), with the deltoids split into front, side and rear.

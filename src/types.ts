@@ -1,4 +1,4 @@
-import type { Muscle } from 'react-body-highlighter'
+import type { Muscle } from './components/bodyData'
 
 export type Equipment = 'barbell' | 'dumbbell' | 'pullup-bar' | 'rings' | 'bodyweight' | 'other'
 
@@ -58,6 +58,7 @@ export interface Template {
 export const MUSCLE_LABELS: Partial<Record<Muscle, string>> = {
   chest: 'Chest',
   'front-deltoids': 'Front delts',
+  'side-deltoids': 'Side delts',
   'back-deltoids': 'Rear delts',
   biceps: 'Biceps',
   triceps: 'Triceps',

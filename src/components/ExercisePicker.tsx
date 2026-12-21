@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import type { Muscle } from 'react-body-highlighter'
+import type { Muscle } from '../components/bodyData'
 import { db } from '../db'
 import { MUSCLES, MUSCLE_LABELS, EQUIPMENT_LABELS, type Exercise } from '../types'
 

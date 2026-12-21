@@ -2,8 +2,6 @@ import type { Exercise, Template } from './types'
 
 type Seed = Omit<Exercise, 'id'>
 
-const SIDE_DELT = 'The diagram has no separate side-delt shape, so side delts are shown as front delts.'
-
 const e = (
   name: string,
   equipment: Exercise['equipment'],
@@ -19,7 +17,7 @@ export const SEED_EXERCISES: Seed[] = [
   e('Deadlift', 'barbell', 'weight_reps', ['hamstring', 'gluteal', 'lower-back'], ['quadriceps', 'trapezius', 'forearm']),
   e('Romanian Deadlift', 'barbell', 'weight_reps', ['hamstring', 'gluteal'], ['lower-back', 'forearm']),
   e('Bench Press', 'barbell', 'weight_reps', ['chest'], ['triceps', 'front-deltoids']),
-  e('Overhead Press', 'barbell', 'weight_reps', ['front-deltoids'], ['triceps', 'trapezius', 'abs']),
+  e('Overhead Press', 'barbell', 'weight_reps', ['front-deltoids', 'side-deltoids'], ['triceps', 'trapezius', 'abs']),
   e('Barbell Row', 'barbell', 'weight_reps', ['upper-back'], ['biceps', 'back-deltoids', 'lower-back']),
   e('Hip Thrust', 'barbell', 'weight_reps', ['gluteal'], ['hamstring']),
   e('Barbell Curl', 'barbell', 'weight_reps', ['biceps'], ['forearm']),
@@ -27,12 +25,12 @@ export const SEED_EXERCISES: Seed[] = [
   // Dumbbells
   e('Dumbbell Bench Press', 'dumbbell', 'weight_reps', ['chest'], ['triceps', 'front-deltoids']),
   e('Dumbbell Floor Press', 'dumbbell', 'weight_reps', ['chest', 'triceps'], ['front-deltoids']),
-  { ...e('Dumbbell Shoulder Press', 'dumbbell', 'weight_reps', ['front-deltoids'], ['triceps', 'trapezius']), note: 'Front and side delts. ' + SIDE_DELT },
+  e('Dumbbell Shoulder Press', 'dumbbell', 'weight_reps', ['front-deltoids', 'side-deltoids'], ['triceps', 'trapezius']),
   e('Dumbbell Row', 'dumbbell', 'weight_reps', ['upper-back'], ['biceps', 'back-deltoids']),
   e('Dumbbell Curl', 'dumbbell', 'weight_reps', ['biceps'], ['forearm']),
   e('Hammer Curl', 'dumbbell', 'weight_reps', ['biceps', 'forearm']),
-  { ...e('Lateral Raise', 'dumbbell', 'weight_reps', ['front-deltoids'], ['trapezius']), note: SIDE_DELT },
-  e('Rear Delt Fly', 'dumbbell', 'weight_reps', ['back-deltoids'], ['upper-back', 'trapezius']),
+  e('Lateral Raise', 'dumbbell', 'weight_reps', ['side-deltoids'], ['front-deltoids', 'trapezius']),
+  e('Rear Delt Fly', 'dumbbell', 'weight_reps', ['back-deltoids'], ['side-deltoids', 'upper-back', 'trapezius']),
   e('Overhead Triceps Extension', 'dumbbell', 'weight_reps', ['triceps']),
   e('Goblet Squat', 'dumbbell', 'weight_reps', ['quadriceps', 'gluteal'], ['abs', 'adductor']),
   e('Bulgarian Split Squat', 'dumbbell', 'weight_reps', ['quadriceps', 'gluteal'], ['hamstring', 'adductor']),
@@ -58,8 +56,8 @@ export const SEED_EXERCISES: Seed[] = [
   // Bodyweight
   e('Push-up', 'bodyweight', 'reps', ['chest'], ['triceps', 'front-deltoids', 'abs']),
   e('Diamond Push-up', 'bodyweight', 'reps', ['triceps', 'chest'], ['front-deltoids']),
-  e('Pike Push-up', 'bodyweight', 'reps', ['front-deltoids'], ['triceps', 'trapezius']),
-  e('Handstand Push-up', 'bodyweight', 'reps', ['front-deltoids', 'triceps'], ['trapezius']),
+  e('Pike Push-up', 'bodyweight', 'reps', ['front-deltoids'], ['side-deltoids', 'triceps', 'trapezius']),
+  e('Handstand Push-up', 'bodyweight', 'reps', ['front-deltoids', 'triceps'], ['side-deltoids', 'trapezius']),
   e('Bodyweight Squat', 'bodyweight', 'reps', ['quadriceps', 'gluteal']),
   e('Pistol Squat', 'bodyweight', 'reps', ['quadriceps', 'gluteal'], ['abs', 'adductor']),
   e('Nordic Curl', 'bodyweight', 'reps', ['hamstring']),
@@ -79,10 +77,10 @@ export const SEED_EXERCISES: Seed[] = [
   e('Explosive Pull-up', 'pullup-bar', 'reps', ['upper-back'], ['biceps', 'forearm']),
   e('Banded Muscle-up', 'pullup-bar', 'reps', ['upper-back', 'chest', 'triceps'], ['biceps', 'forearm']),
   e('Fingerboard Dead Hang', 'other', 'time', ['forearm'], ['upper-back']),
-  e('Single-arm Dumbbell Snatch', 'dumbbell', 'weight_reps', ['gluteal', 'front-deltoids'], ['hamstring', 'trapezius', 'quadriceps']),
+  e('Single-arm Dumbbell Snatch', 'dumbbell', 'weight_reps', ['gluteal', 'front-deltoids'], ['side-deltoids', 'hamstring', 'trapezius', 'quadriceps']),
   e('Kettlebell Swing', 'other', 'weight_reps', ['gluteal', 'hamstring'], ['lower-back', 'forearm', 'abs']),
   e('Front-rack Reverse Lunge', 'dumbbell', 'weight_reps', ['quadriceps', 'gluteal'], ['hamstring', 'abs', 'upper-back']),
-  { ...e('Arnold Press', 'dumbbell', 'weight_reps', ['front-deltoids'], ['triceps', 'trapezius']), note: 'Front and side delts. ' + SIDE_DELT },
+  e('Arnold Press', 'dumbbell', 'weight_reps', ['front-deltoids', 'side-deltoids'], ['triceps', 'trapezius']),
   e('Skull Crusher', 'dumbbell', 'weight_reps', ['triceps']),
 ]
 

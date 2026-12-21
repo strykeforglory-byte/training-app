@@ -48,7 +48,7 @@ export default function Settings() {
       <button className="secondary big" onClick={() => fileRef.current?.click()}>Import file</button>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && doImport(e.target.files[0])} />
       {status && <p className="note">{status}</p>}
-      <p className="muted small">Body diagram: react-body-highlighter (MIT).</p>
+      <p className="muted small">Body diagram adapted from react-body-highlighter (MIT).</p>
     </div>
   )
 }
