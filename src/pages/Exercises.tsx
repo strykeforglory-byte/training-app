@@ -7,7 +7,7 @@ import BodyMap from '../components/BodyMap'
 import ProgressChart from '../components/ProgressChart'
 import { ExerciseRow, useExerciseFilter } from '../components/ExercisePicker'
 import { EQUIPMENT_LABELS, MUSCLES, MUSCLE_LABELS, TRACKING_LABELS, type Equipment, type Exercise, type Tracking } from '../types'
-import { formatDate, formatSet, historyFor, scoreLabel } from '../util'
+import { blockHistoryFor, blockResult, blockTitle, formatDate, formatItem, formatSet, historyFor, partExerciseIds, scoreLabel } from '../util'
 
 export function ExerciseList() {
   const { filtered, controls } = useExerciseFilter()
@@ -38,6 +38,7 @@ export function ExerciseDetail() {
   const workouts = useLiveQuery(() => db.workouts.toArray(), []) ?? []
   if (!ex) return <div className="page"><p className="muted">Loading…</p></div>
   const history = historyFor(ex, workouts)
+  const blockHistory = blockHistoryFor(ex, workouts)
   return (
     <div className="page">
       <div className="page-head">
@@ -59,7 +60,7 @@ export function ExerciseDetail() {
       <h2>Progress</h2>
       <ProgressChart points={history} label={scoreLabel(ex)} />
       <h2>History</h2>
-      {history.length === 0 && <p className="muted">Not logged yet.</p>}
+      {history.length === 0 && blockHistory.length === 0 && <p className="muted">Not logged yet.</p>}
       <ul className="list">
         {[...history].reverse().map((h) => (
           <li key={h.workout.id}>
@@ -70,6 +71,24 @@ export function ExerciseDetail() {
           </li>
         ))}
       </ul>
+      {blockHistory.length > 0 && (
+        <>
+          <h2>In AMRAP / EMOM / For time</h2>
+          <ul className="list">
+            {blockHistory.map((h, i) => (
+              <li key={i}>
+                <Link className="row" to={`/history/${h.workout.id}`}>
+                  <span className="row-title">{formatDate(h.workout.startedAt)} · {blockTitle(h.block)}</span>
+                  <span className="row-sub">
+                    {formatItem(h.item, ex)} · {blockResult(h.block)}
+                    {h.total > 0 ? ` · ${h.total}${ex.tracking === 'time' ? ' s' : ' reps'} total` : ''}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   )
 }
@@ -118,7 +137,7 @@ function ExerciseForm({ initial, onSaved }: { initial?: Exercise; onSaved: (id: 
   }
   const remove = async () => {
     if (!initial?.id) return
-    const used = await db.workouts.filter((w) => w.entries.some((e) => e.exerciseId === initial.id)).count()
+    const used = await db.workouts.filter((w) => w.entries.some((e) => partExerciseIds(e).includes(initial.id!))).count()
     if (used > 0) return alert(`This exercise is used in ${used} workout(s) and can't be deleted.`)
     if (!confirm('Delete this exercise?')) return
     await db.exercises.delete(initial.id)

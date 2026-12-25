@@ -28,6 +28,47 @@ export interface WorkoutEntry {
   sets: SetEntry[]
 }
 
+export type BlockType = 'amrap' | 'emom' | 'fortime'
+
+export interface BlockItem {
+  exerciseId: number
+  reps?: number
+  seconds?: number
+  weight?: number
+}
+
+/** A timed block such as "AMRAP 20 min" or "EMOM 10 min". */
+export interface Block {
+  type: BlockType
+  /** AMRAP: time cap. EMOM: total minutes. For time: optional time cap. */
+  minutes?: number
+  /** EMOM: length of one interval in seconds (default 60). */
+  intervalSec?: number
+  /** For time: number of rounds to complete. */
+  rounds?: number
+  /** EMOM: rotate through the exercises (one per interval) instead of doing all each interval. */
+  alternate?: boolean
+  items: BlockItem[]
+  /** Timer start (epoch ms) while running; cleared when stopped. */
+  timerStartedAt?: number
+  result: {
+    rounds?: number // AMRAP: full rounds; EMOM: intervals completed
+    extraReps?: number // AMRAP: reps into the next round
+    timeSec?: number // For time: finish time
+  }
+}
+
+export interface BlockEntry {
+  block: Block
+}
+
+export type Part = WorkoutEntry | BlockEntry
+
+export const isBlock = (p: Part): p is BlockEntry => 'block' in p
+export const isSets = (p: Part): p is WorkoutEntry => !('block' in p)
+
+export const BLOCK_LABELS: Record<BlockType, string> = { amrap: 'AMRAP', emom: 'EMOM', fortime: 'For time' }
+
 export interface Workout {
   id?: number
   kind: 'strength' | 'activity'
@@ -36,7 +77,7 @@ export interface Workout {
   templateId?: number
   name?: string
   note?: string
-  entries: WorkoutEntry[]
+  entries: Part[]
   /** For kind === 'activity' (e.g. Padel, Ninja) */
   activity?: string
   durationMin?: number

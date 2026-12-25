@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Exercise, Template, Workout, WorkoutEntry, SetEntry } from './types'
+import { isSets, type Exercise, type Template, type Workout, type WorkoutEntry, type SetEntry, type Part, type Block } from './types'
 import { SEED_EXERCISES, SEED_TEMPLATES } from './seed'
 
 export const db = new Dexie('training-app') as Dexie & {
@@ -65,7 +65,7 @@ export async function lastSetsFor(exerciseId: number, excludeWorkoutId?: number)
   const workouts = await db.workouts.orderBy('startedAt').reverse().toArray()
   for (const w of workouts) {
     if (w.id === excludeWorkoutId) continue
-    const entry = w.entries.find((en) => en.exerciseId === exerciseId)
+    const entry = w.entries.filter(isSets).find((en) => en.exerciseId === exerciseId)
     if (entry && entry.sets.length) return entry.sets
   }
   return undefined
@@ -91,7 +91,7 @@ export async function buildEntry(exerciseId: number, target?: { sets: number; re
 export async function startWorkout(templateId?: number): Promise<number> {
   const existing = await getActiveWorkout()
   if (existing) return existing.id!
-  let entries: WorkoutEntry[] = []
+  let entries: Part[] = []
   let name: string | undefined
   if (templateId) {
     const t = await db.templates.get(templateId)
@@ -132,7 +132,9 @@ export interface MergeFile {
   merge: true
   description?: string
   exercises?: Omit<Exercise, 'id'>[]
-  workouts: (Omit<Workout, 'id' | 'entries'> & { entries: { exercise: string; sets: SetEntry[] }[] })[]
+  workouts: (Omit<Workout, 'id' | 'entries'> & {
+    entries: ({ exercise: string; sets: SetEntry[] } | { block: Omit<Block, 'items'> & { items: ({ exercise: string } & Omit<Block['items'][number], 'exerciseId'>)[] } })[]
+  })[]
 }
 
 /** Adds workouts from a merge file. Workouts already present (same start time and name) are skipped. */
@@ -151,11 +153,16 @@ export async function importMerge(data: MergeFile): Promise<{ added: number; ski
         skipped++
         continue
       }
-      const entries = w.entries.map((en) => {
-        const id = byName.get(en.exercise.toLowerCase())
-        if (id === undefined) throw new Error(`Unknown exercise: ${en.exercise}`)
-        return { exerciseId: id, sets: en.sets }
-      })
+      const idOf = (name: string) => {
+        const id = byName.get(name.toLowerCase())
+        if (id === undefined) throw new Error(`Unknown exercise: ${name}`)
+        return id
+      }
+      const entries: Part[] = w.entries.map((en) =>
+        'block' in en
+          ? { block: { ...en.block, items: en.block.items.map(({ exercise, ...it }) => ({ ...it, exerciseId: idOf(exercise) })) } }
+          : { exerciseId: idOf(en.exercise), sets: en.sets },
+      )
       await db.workouts.add({ ...w, entries })
       added++
     }

@@ -3,8 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { Muscle } from '../components/bodyData'
 import { db } from '../db'
 import BodyMap from '../components/BodyMap'
-import { MUSCLES, MUSCLE_LABELS } from '../types'
-import { formatDate, formatDuration, formatSet } from '../util'
+import { MUSCLES, MUSCLE_LABELS, isBlock, isSets, type Workout } from '../types'
+import { blockResult, blockTitle, formatDate, formatDuration, formatItem, formatSet, itemTotals, partExerciseIds } from '../util'
 
 export function HistoryList() {
   const workouts = useLiveQuery(() => db.workouts.orderBy('startedAt').reverse().toArray(), []) ?? []
@@ -22,7 +22,7 @@ export function HistoryList() {
                 {formatDate(w.startedAt)}
                 {w.kind === 'activity'
                   ? w.durationMin ? ` · ${w.durationMin} min` : ''
-                  : ` · ${w.entries.length} exercises · ${w.entries.reduce((n, e) => n + e.sets.length, 0)} sets`}
+                  : ` · ${summary(w)}`}
               </span>
             </Link>
           </li>
@@ -50,8 +50,8 @@ export function HistoryDetail() {
   // Muscles trained overall: a muscle counts as main if any exercise has it as a main muscle.
   const primarySet = new Set<Muscle>()
   const secondarySet = new Set<Muscle>()
-  for (const en of workout.entries) {
-    const ex = byId.get(en.exerciseId)
+  for (const id of workout.entries.flatMap(partExerciseIds)) {
+    const ex = byId.get(id)
     ex?.primary.forEach((m) => primarySet.add(m))
     ex?.secondary.forEach((m) => secondarySet.add(m))
   }
@@ -81,6 +81,27 @@ export function HistoryDetail() {
         </>
       )}
       {workout.entries.map((en, i) => {
+        if (isBlock(en)) {
+          const b = en.block
+          const totals = itemTotals(b)
+          return (
+            <section key={i} className="card block-card">
+              <h3>{blockTitle(b)}</h3>
+              <div className="block-result">{blockResult(b)}</div>
+              <ul className="setlist plain">
+                {b.items.map((it, j) => {
+                  const ex = byId.get(it.exerciseId)
+                  return (
+                    <li key={j}>
+                      {ex ? <Link to={`/exercises/${ex.id}`}>{formatItem(it, ex)}</Link> : formatItem(it)}
+                      {totals[j] > 0 && <span className="muted"> · {totals[j]}{ex?.tracking === 'time' ? ' s' : ' reps'} total</span>}
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )
+        }
         const ex = byId.get(en.exerciseId)
         return (
           <section key={i} className="card">
@@ -95,4 +116,11 @@ export function HistoryDetail() {
       <button className="danger" onClick={remove}>Delete</button>
     </div>
   )
+}
+
+function summary(w: Workout): string {
+  const exercises = new Set(w.entries.flatMap(partExerciseIds)).size
+  const sets = w.entries.filter(isSets).reduce((n, e) => n + e.sets.length, 0)
+  const blocks = w.entries.filter(isBlock).map((b) => blockTitle(b.block).split(' (')[0])
+  return [`${exercises} exercises`, sets ? `${sets} sets` : '', ...blocks].filter(Boolean).join(' · ')
 }
